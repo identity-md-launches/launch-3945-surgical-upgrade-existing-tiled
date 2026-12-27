@@ -16,7 +16,7 @@ npm ci                # install
 npm run preview       # serve the committed dist/
 npm run dev           # develop; minting is off here
 npm run build         # typecheck, then rebuild ../dist
-npm test              # 184 unit tests, about half a minute
+npm test              # 233 unit tests, about half a minute
 npm run check:export  # dist/ matches its manifest
 ```
 
@@ -26,7 +26,7 @@ From the repository root, `npm run setup`, `npm test`, `npm run build` and `npm 
 
 | Mode | What it keeps |
 | --- | --- |
-| Free-Lay, Grow, Bound, Locked | **Corner Bloom**, untimed, in a Tally that starts closed. A corner counts when tiles close all the way around it. The first of a kind adds 30, the next two 10 each, the three after that 5 each. |
+| Free-Lay, Grow, Bound, Locked | **Corner Bloom**, untimed, in a Tally that starts closed. A corner counts when tiles close all the way around it. The first of a kind adds 30, the next two 10 each, the three after that 5 each. Corners the board opened with do not count, nor do tiles laid by Fill or Stepped; emptying the board starts from nothing. The tally stays with its board through other modes and reloads. |
 | Shatter | **The pot.** 15 seconds, up to 20 (Relaxed: 30, up to 40; or Off). |
 | Fill, Stepped, Clear, Follow | Nothing. |
 
@@ -52,7 +52,7 @@ bin: 0x…
 - `modeId`: 1 Free-Lay, 2 Grow, 3 Fill, 4 Bound, 5 Stepped, 6 Clear, 7 Shatter, 8 Follow, 9 Locked.
 - `seed` is 0 when the board was not dealt from one.
 - `score` in Shatter is the banked total. Held points can still be lost, so they are left out.
-- `tileHash` is the KECCAK-256 of the tiles on the board: 14 big-endian bytes each (`u16` shape, with bit 15 set when flipped; `i32` x and `i32` y in hundredths of a unit; `u32` angle in hundredths of a degree), sorted, so the order of laying does not matter.
+- `tileHash` is the KECCAK-256 of the tiles on the board: 14 big-endian bytes each (`u16` shape, with bit 15 set when flipped; `i32` x and `i32` y in tenths of a unit; `u32` angle in tenths of a degree), sorted, so the order of laying does not matter. Tenths absorb the drift that a tile's position picks up along the way, at most 0.0004 units measured. A tile that lands within that distance of a rounding edge could still give a second hash; none did in the boards tested.
 
 The site never sends a receipt anywhere. A receipt is not proof of a score: the hook accepts only scores its direct key has signed. The six fields hold neither the list of moves nor the clock setting, so a receipt alone cannot replay a run or tell Standard from Relaxed.
 

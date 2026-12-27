@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import { MAX_TILES } from "../geo/codec";
 import { rot, rad, type Pose, type Pt, type Ring } from "../geo/poly";
 import { DEFAULT_THEME, parseTheme, themeJson, tidy, type Theme } from "../theme";
-import { BUILD_MODES, MODES, SETS, aligned, asRegion, deal, dealt, fillOf, hands, loadSet, mk, neighbours, openRef, puzzle, refTile, ringOf, sameGroup, snaps, spreadFrom, tileAt, type Hand, type Mode, type Region, type Tile } from "./engine";
+import { BUILD_MODES, MODES, MODE_HELP, SETS, aligned, asRegion, deal, dealt, fillOf, hands, loadSet, mk, neighbours, openRef, puzzle, refTile, ringOf, sameGroup, snaps, spreadFrom, tileAt, type Hand, type Mode, type Region, type Tile } from "./engine";
 import { PACES, PotGame, type Hold, type Pace, type PotView } from "./pot";
 import { CALM, bloomView, solvedTotal, type Bloom } from "./score";
 import { branch, newSeed, prng } from "./seed";
@@ -20,6 +20,8 @@ export interface State {
 interface Snap { setIndex: number; tiles: Tile[]; taps: number; hand: Hand; solved: boolean; blocked: boolean; seed: number; bloom: Bloom | null; entry: number }
 const KEY = "tiled-planes-v1", MAX_PLAY = 360;
 let past: Snap[] = [], future: Snap[] = [], stash: { setIndex: number; tiles: Tile[] } | null = null, run = 0, entry = 1, entries = 1, game: PotGame | null = null;
+/** The tiles each kept plane opened with. They travel with the plane, so its tally is the same after a visit to another mode or a reload. */
+const openings = new WeakMap<Tile[], Tile[]>();
 const subs = new Set<() => void>();
 const firstHand = (): Hand => ({ proto: 0, deg: 0, flip: false });
 const grown = (i: number, n: number) => { const s = loadSet(i); return spreadFrom(s, 0, n).map((k) => refTile(s, k)); };
@@ -32,7 +34,11 @@ function restore(): Partial<State> {
     if (Number.isInteger(j.setIndex) && (j.setIndex as number) >= 1 && (j.setIndex as number) <= SETS.length) {
       out.setIndex = j.setIndex as number;
       const tiles = readTiles(out.setIndex, j.tiles);
-      if (tiles.length) out.tiles = tiles;
+      if (tiles.length) {
+        out.tiles = tiles;
+        const from = readTiles(out.setIndex, j.opening);
+        if (Array.isArray(j.opening) && from.length === j.opening.length) openings.set(tiles, from);
+      }
     }
     if (BUILD_MODES.includes(j.mode as Mode)) out.mode = j.mode as Mode;
     if (VOICES.includes(j.voice as Voice)) out.voice = j.voice as Voice;
@@ -59,20 +65,23 @@ let state: State = {
   setIndex: at0, mode: "Grow", tiles: saved.tiles ?? grown(at0, 14), hand: firstHand(), erase: false, region: null, levelId: null, solved: false, taps: 0, follow: null, theme: DEFAULT_THEME, turning: false,
   voice: "Wood", muted: false, status: "", cursor: -1, camera: null, shards: null, fresh: -1, blocked: false, seed: 0, bloom: null, pot: null, pace: "standard", ...saved,
 };
-const openBloom = (mode: Mode, tiles: Tile[]): Bloom | null => (CALM.includes(mode) ? { opening: tiles, frozen: null } : null);
+const openBloom = (mode: Mode, tiles: Tile[]): Bloom | null => (CALM.includes(mode) ? { opening: openings.get(tiles) ?? tiles, frozen: null } : null);
 state = { ...state, bloom: openBloom(state.mode, state.tiles) };
+if (state.bloom) openings.set(state.tiles, state.bloom.opening);
 export const get = () => state;
 export const useGame = <T,>(pick: (s: State) => T): T => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => pick(state));
 let saveTimer = 0;
 export function set(p: Partial<State>) {
   state = { ...state, ...p };
+  if (state.bloom && building()) openings.set(state.tiles, state.bloom.opening);
   subs.forEach((f) => f());
   if (typeof window === "undefined") return;
   clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => {
     const plane = building() ? state : stash ?? { setIndex: state.setIndex, tiles: [] };
+    const poses = (tiles?: Tile[]) => tiles?.map(({ proto, x, y, deg, flip, ref }) => ({ proto, x, y, deg, flip, ref }));
     try {
-      localStorage.setItem(KEY, JSON.stringify({ setIndex: plane.setIndex, mode: state.mode, voice: state.voice, muted: state.muted, pace: state.pace, theme: themeJson(state.theme), tiles: plane.tiles.map(({ proto, x, y, deg, flip, ref }) => ({ proto, x, y, deg, flip, ref })) }));
+      localStorage.setItem(KEY, JSON.stringify({ setIndex: plane.setIndex, mode: state.mode, voice: state.voice, muted: state.muted, pace: state.pace, theme: themeJson(state.theme), tiles: poses(plane.tiles), opening: poses(openings.get(plane.tiles)) }));
     } catch { /* Private browsing: play goes on without saving. */ }
   }, 300);
 }
@@ -136,9 +145,11 @@ function begin(mode: Mode, setIndex: number, keep: Tile[] | null, seed = BUILD_M
 }
 export function setMode(m: Mode) {
   if (building()) stash = state;
-  const kept = BUILD_MODES.includes(m) ? stash : null, fits = kept?.setIndex === state.setIndex;
+  const kept = BUILD_MODES.includes(m) ? stash : null, fits = kept?.setIndex === state.setIndex, fresh = fits && CALM.includes(m) && !openings.has(kept!.tiles);
   begin(m, state.setIndex, fits ? kept!.tiles : null);
   if (kept && !fits) { past = [{ ...snapNow(), setIndex: kept.setIndex, tiles: kept.tiles, bloom: null }]; set({ status: "A new board for this tile set. Undo brings your last one back." }); }
+  // Fill and Stepped lay tiles without a tally, so those do not count later.
+  if (fresh) set({ status: `The tally starts from this board. ${MODE_HELP[m]}` });
 }
 /** Start a new board. In a build mode the one it replaces stays in the undo history. */
 function replace(mode: Mode, setIndex: number, keep: Tile[] | null = null) {
@@ -153,7 +164,7 @@ export function setSet(i: number) { replace(building() || state.levelId === null
 export function restart() { replace(state.mode, state.setIndex); }
 /** Deal the same tiles again from the same seed. */
 export function sameBoard() { if (state.seed && !building()) { const { seed } = state; begin(state.mode, state.setIndex, null, seed); set({ status: "The same board again." }); } }
-export function clearBoard() { remember(); set({ tiles: [], solved: false, bloom: state.bloom && { ...state.bloom, frozen: null }, cursor: -1, camera: null, status: "Board emptied. Undo brings it back." }); sound(0, "lift"); }
+export function clearBoard() { remember(); set({ tiles: [], solved: false, bloom: openBloom(state.mode, []), cursor: -1, camera: null, status: "Board emptied. Undo brings it back." }); sound(0, "lift"); }
 export function loadLevel(id: string, setIndex: number, ring: Ring) {
   if (building()) stash = state;
   begin("Bound", setIndex, null);

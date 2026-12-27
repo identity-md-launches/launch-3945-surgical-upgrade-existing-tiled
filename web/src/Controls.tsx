@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { MODES, MODE_HELP, fillOf, ringOf, spreadFrom, type Mode } from "./game/engine";
+import { BUILD_MODES, MODES, MODE_HELP, fillOf, ringOf, spreadFrom, type Mode } from "./game/engine";
 import { canRedo, canStepBack, canUndo, chooseVoice, clearBoard, flip, get, loadPlane, pick, readTiles, redo, restart, rotate, sameBoard, set, setMode, setSet, setTheme, showOrder, skipPiece, step, tileSet, toggleMute, turn, undo, useGame, zoomed } from "./game/store";
 import { PotMeter, TierBadge, TierKey } from "./Tally";
 import { VOICES } from "./game/sound";
@@ -43,7 +43,8 @@ export function Status() {
   const mode = useGame((s) => s.mode), status = useGame((s) => s.status);
   return <p className="board-status"><span role="status">{status}</span>{!status && MODE_HELP[mode]}</p>;
 }
-export const Count = () => { const n = useGame((s) => s.tiles.length); return <p className="count"><strong>{n}</strong> of {MAX_TILES} tiles</p>; };
+/** 128 is the most a minted plane can hold, so it is named only where the board is the visitor's own plane. */
+export const Count = () => { const n = useGame((s) => s.tiles.length), mode = useGame((s) => s.mode); return <p className="count"><strong>{n}</strong> {BUILD_MODES.includes(mode) ? `of ${MAX_TILES} tiles` : n === 1 ? "tile" : "tiles"}</p>; };
 
 function PieceIcon({ proto, deg, flipped, size = 40 }: { proto: number; deg: number; flipped: boolean; size?: number }) {
   const s = tileSet(), r = place(s.outlines[proto]!, { proto, x: 0, y: 0, deg, flip: flipped });
@@ -60,8 +61,15 @@ function Pieces() {
     </div>
   );
 }
+/** What a player must see while looking at the board: the pot in Shatter and the dealt piece in Locked. Every page with a Board puts it right below. */
+export function BoardSlot() {
+  const mode = useGame((s) => s.mode), hand = useGame((s) => s.hand), blocked = useGame((s) => s.blocked);
+  if (mode === "Shatter") return <div className="board-slot"><PotMeter /></div>;
+  if (mode !== "Locked") return null;
+  return <div className="board-slot">{!blocked && <span className="dealt"><PieceIcon proto={hand.proto} deg={hand.deg} flipped={hand.flip} size={56} /><span className="sr">Piece {hand.proto + 1} at {Math.round(hand.deg)} degrees</span></span>}</div>;
+}
 export function ModeBar() {
-  const mode = useGame((s) => s.mode), tiles = useGame((s) => s.tiles), region = useGame((s) => s.region), taps = useGame((s) => s.taps), follow = useGame((s) => s.follow), hand = useGame((s) => s.hand), solved = useGame((s) => s.solved), levelId = useGame((s) => s.levelId), blocked = useGame((s) => s.blocked), seed = useGame((s) => s.seed);
+  const mode = useGame((s) => s.mode), tiles = useGame((s) => s.tiles), region = useGame((s) => s.region), taps = useGame((s) => s.taps), follow = useGame((s) => s.follow), solved = useGame((s) => s.solved), levelId = useGame((s) => s.levelId), blocked = useGame((s) => s.blocked), seed = useGame((s) => s.seed);
   const again = (label: string) => <button type="button" className="btn" onClick={restart}><Icon name="again" />{label}</button>;
   switch (mode) {
     case "Free-Lay": return <div className="mode-bar"><Pieces /><div className="row"><button type="button" className="btn" disabled={!tiles.length} onClick={clearBoard}>Empty the board</button>{again("Start over")}</div></div>;
@@ -69,12 +77,12 @@ export function ModeBar() {
     case "Fill": return <div className="mode-bar row"><button type="button" className="btn" disabled={tiles.length >= MAX_TILES} onClick={() => step(MAX_TILES)}>Fill to 128</button>{again("Start over")}</div>;
     case "Stepped": return <div className="mode-bar row"><button type="button" className="btn" disabled={!canStepBack()} onClick={() => step(-1)}>Back</button><button type="button" className="btn" disabled={tiles.length >= MAX_TILES} onClick={() => step(1)}>Next tile</button><button type="button" className="btn" disabled={tiles.length >= MAX_TILES} onClick={() => step(10)}>Ten more</button>{again("Start over")}</div>;
     case "Bound": return <div className="mode-bar"><p>{levelId ? `Level ${levelId}. ` : ""}{region ? `${solved ? 100 : Math.min(99, Math.floor(fillOf(tileSet(), tiles, region).coverage * 100))}% covered.` : ""}{solved ? " Solved." : ""}</p><Pieces /><div className="row"><button type="button" className="btn" disabled={!tiles.length} onClick={clearBoard}>Empty the board</button>{again("New silhouette")}<button type="button" className="btn" onClick={() => openPanel({ tab: "Mint", mint: "Level" })}>Find minted levels</button></div></div>;
-    case "Clear": case "Shatter": return <div className="mode-bar"><PotMeter /><div className="row between"><p>{tiles.length} left, {taps} {taps === 1 ? "tap" : "taps"}</p><p className="seed">Seed {seed}</p></div><div className="row"><button type="button" className="btn" onClick={sameBoard}>Same board again</button>{again("New board")}</div></div>;
+    case "Clear": case "Shatter": return <div className="mode-bar"><div className="row between"><p>{taps} {taps === 1 ? "tap" : "taps"}</p><p className="seed">Seed {seed}</p></div><div className="row"><button type="button" className="btn" onClick={sameBoard}>Same board again</button>{again("New board")}</div></div>;
     case "Follow": return <div className="mode-bar row"><p>Round {follow?.round ?? 1}</p><button type="button" className="btn" disabled={follow?.phase === "watch"} onClick={showOrder}>{follow?.phase === "missed" ? "Try this round again" : "Show it again"}</button>{again("New game")}</div>;
-    case "Locked": return <div className="mode-bar row">{!blocked && <span className="dealt"><PieceIcon proto={hand.proto} deg={hand.deg} flipped={hand.flip} size={56} /><span className="sr">Piece {hand.proto + 1} at {Math.round(hand.deg)} degrees</span></span>}<p>{tiles.length - 1} locked</p><button type="button" className="btn" disabled={blocked} onClick={skipPiece}>Deal another</button>{again("New board")}</div>;
+    case "Locked": return <div className="mode-bar row"><p>{tiles.length - 1} locked</p><button type="button" className="btn" disabled={blocked} onClick={skipPiece}>Deal another</button>{again("New board")}</div>;
   }
 }
-export const ModePicker = () => { const mode = useGame((s) => s.mode); return <Segments<Mode> legend="Plane mode" options={MODES} value={mode} onPick={setMode} />; };
+export const ModePicker = () => { const mode = useGame((s) => s.mode); return <Segments<Mode> legend="Plane mode" options={MODES} value={mode} onPick={(m) => { if (m !== mode) setMode(m); }} />; };
 
 /* Thumbnails are worked out one at a time in idle moments, so they never hold up the board. */
 const thumbs = new Map<number, { box: string; paths: string[] }>();

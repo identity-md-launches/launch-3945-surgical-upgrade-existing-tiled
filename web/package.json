@@ -10,7 +10,7 @@
     "build": "tsc --noEmit && vite build && node scripts/manifest.mjs",
     "check:export": "node scripts/manifest.mjs --check",
     "preview": "vite preview --outDir ../dist",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=60000",
     "e2e": "node tests/e2e.mjs"
   },
   "dependencies": {

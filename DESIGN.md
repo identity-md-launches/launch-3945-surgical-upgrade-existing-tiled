@@ -15,7 +15,7 @@ System-wide rules:
 
 - **Scores stay out of the way.** The tally is closed until opened. Only Shatter shows numbers during play, and only Shatter has a clock.
 
-Home runs in this order: board, live market, tile sets, where the fees go, contracts. The home hero, with its headline beside a live board, belongs to that page and is not a rule for others.
+Home runs in this order: board, live market, tile sets, contracts. Who is paid what is shown only in the drawer, beside the action that pays it. The home hero, with its headline beside a live board, belongs to that page and is not a rule for others.
 
 ## Colors
 
@@ -68,13 +68,15 @@ Spacing tokens: `--s1` 4px, `--s2` 8px, `--s3` 12px, `--s4` 16px, `--s6` 24px, `
 | `.row`, `.between` | Items on a line that wrap |
 | `.band` | A page section: 64px above, at most 1280px wide |
 | `.cards`, `.card.wide` | Token lists, stacked or with art on the left |
-| `.thirds`, `.tables` | Three and two columns when there is room |
+| `.thirds` | Three columns when there is room |
+| `.board-slot` | 64px held open right under the board for what the player must watch: the pot in Shatter, the dealt piece in Locked |
 
 | Width | What changes |
 | --- | --- |
 | Up to 368px | The brand is the mark alone and drawer tabs use small text |
 | Up to 432px | The brand is the mark alone while a wallet is connected |
 | Below 960px, in any mode but Grow | The home board is at most 270px tall, so the mode's controls stay on the first screen. In Shatter the pot takes one more row, and at 844px tall the mint button sits across the fold |
+| From 960px, studio in Shatter or Locked | The board is 72px shorter, which is the board slot, so the tools and hint stay where they were |
 | From 640px | The drawer moves from the bottom to a 480px panel on the right; Swap joins the header |
 | From 960px | Home and studio place controls beside the board |
 
@@ -113,13 +115,17 @@ The drawer is square-cornered when docked to the side. The tile outline is the s
 | `PotMeter`, `.pot` | `Tally.tsx` | Banked, held and clock, with a bar. `.low` below three seconds. The bar is hidden from screen readers; the clock is not announced as it runs |
 | `TierBadge`, `.tier`, `.tier.sleeper` | `Tally.tsx` | A set's ladder tier. The words carry the meaning; colour only adds emphasis |
 | `TierKey` | `Tally.tsx` | Says what tiers are. Keep it wherever badges appear |
+| `BoardSlot` | `Controls.tsx` | Put it directly after every `Board`. It holds `PotMeter` in Shatter and the dealt piece in Locked, and is absent in other modes |
+| `Count` | `Controls.tsx` | Tiles on the board. Names the 128-tile minting limit only in Free-Lay, Grow, Fill and Stepped |
 | `ModeBar` | `Controls.tsx` | The current mode's controls, in the studio and on home. Any page with a `Board` needs it, or some modes cannot be played |
 
 **`Action`** decides what its button says. Without a wallet it connects; on another network it offers the switch; otherwise it carries `label`, or is disabled with the reason in `blocked` printed below. It simulates first and explains a failure, then follows the transaction. `outcome` builds the success message from the receipt's events, and returns `null` if the expected event is missing. Set `lasting` when success removes the card the button sits on.
 
 **States.** Hover uses `--bg-soft`, pressed uses `--bg-selected`, and disabled controls drop to 55% opacity with a reason nearby. Focus is a 2px dark ring with a white halo; on the board it is bamboo.
 
-**Receipt.** "Copy replay receipt" reports the digest in a status line. If the browser blocks the clipboard, the text appears in a selected, read-only field instead.
+**Receipt.** "Copy replay receipt" reports the digest in a status line. If the browser blocks the clipboard, the text appears in a selected, read-only field instead. Both go as soon as the board changes.
+
+**Mode chips.** Pressing the selected mode does nothing. Restarts have their own buttons.
 
 **Motion.** A tile settles in 160ms and shards fly for 420ms. Under reduced motion neither runs, and filling the board happens at once. The pot bar has no transition.
 
@@ -131,6 +137,7 @@ The drawer is square-cornered when docked to the side. The tile outline is the s
 - **Do** pass errors through `explain()`. Never print a raw message.
 - **Do** name the outcome on the button: "Mint plane for 0.005 ETH".
 - **Do** report what the receipt shows after a transaction.
+- **Do** keep a running clock on the same screen as the board.
 - **Do** tell the player when a pause, a loss or a settlement happens in the hint line, not with motion.
 - **Don't** add a clock, a score or a sound to a calm mode.
 - **Don't** give an unranked set a tier. `score.ts` reads tiers from the ladder and nowhere else.

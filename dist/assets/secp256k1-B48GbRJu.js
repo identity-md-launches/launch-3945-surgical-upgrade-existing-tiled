@@ -1,0 +1,1 @@
+export{n as secp256k1}from"./Root-C0CRkJLl.js";

@@ -1,5 +1,5 @@
 /** The scoring that a player opens on purpose: calm tallies, the Shatter pot and the replay receipt. */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SETS } from "./geo/catalog";
 import { PACES, type Pace } from "./game/pot";
 import { receipt } from "./game/receipt";
@@ -58,8 +58,10 @@ function BloomTally() {
   );
 }
 function CopyReceipt() {
-  useGame((s) => s.tiles); useGame((s) => s.taps); useGame((s) => s.pot?.bank); useGame((s) => s.bloom);
+  const tiles = useGame((s) => s.tiles), taps = useGame((s) => s.taps);
   const [made, setMade] = useState<{ text: string; digest: string; copied: boolean } | null>(null), box = useRef<HTMLTextAreaElement>(null);
+  // A receipt speaks for one board, so it goes as soon as that board changes.
+  useEffect(() => setMade(null), [tiles, taps]);
   const copy = async () => {
     const { text, digest } = receipt(receiptInput());
     let copied = true;

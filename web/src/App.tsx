@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useState, type ReactNode } from "react";
 import { Board } from "./Board";
-import { ColourPanel, Count, ModeBar, ModePicker, SavePanel, SetGrid, SetSelect, SoundPanel, Status, Tools } from "./Controls";
+import { BoardSlot, ColourPanel, Count, ModeBar, ModePicker, SavePanel, SetGrid, SetSelect, SoundPanel, Status, Tools } from "./Controls";
 import { SITE_NAME } from "./config";
 import { hold, release, setHidden, useGame } from "./game/store";
 import { Tally } from "./Tally";
@@ -21,18 +21,11 @@ function Home({ live, contracts }: { live: Slot; contracts: Slot }) {
       <Keys />
       <div className={mode === "Grow" ? "hero" : "hero has-mode"}>
         <div className="intro"><h1>Forty-three ways to cover infinity</h1><p className="lead">Lay tiles free in your browser, then mint the pattern on Ethereum for 0.005&nbsp;ETH.</p></div>
-        <div className="stage"><Board page="home" /><div className="stage-bar"><Count /><Tools /></div></div>
+        <div className="stage"><Board page="home" /><BoardSlot /><div className="stage-bar"><Count /><Tools /></div></div>
         <div className="hero-controls"><Status />{mode !== "Grow" && <ModeBar />}<SetSelect /><div className="row"><button type="button" className="btn primary" onClick={mint}>Mint this plane</button><a className="btn" href="#/studio">Open the studio</a></div><Tally /></div>
       </div>
       <div className="live" ref={live} />
       <section className="band" aria-labelledby="sets"><h2 id="sets">Pick a tile set</h2><p>Some repeat. Some never do. Every one fills the plane with no gaps.</p><SetGrid heading="h3" onPick={() => { document.querySelector("svg.board")?.scrollIntoView({ block: "center" }); document.querySelector<SVGSVGElement>("svg.board")?.focus({ preventScroll: true }); }} /></section>
-      <section className="band" aria-labelledby="money"><h2 id="money">Where the fees go</h2>
-        <div className="tables">
-          <table><caption>Minting a plane, 0.005&nbsp;ETH</caption><tbody><tr><th scope="row">Holder of the level it fills</th><td>25%</td></tr><tr><th scope="row">Referrer</th><td>15%</td></tr><tr><th scope="row">Holder of the theme it wears</th><td>10%</td></tr><tr><th scope="row">Launch owner</th><td>50%</td></tr></tbody></table>
-          <table><caption>Reselling a plane here</caption><tbody><tr><th scope="row">Seller</th><td>90%</td></tr><tr><th scope="row">First referrer</th><td>5.5%</td></tr><tr><th scope="row">Buyer's referrer</th><td>2.5%</td></tr><tr><th scope="row">Launch owner</th><td>2%</td></tr></tbody></table>
-        </div>
-        <p>If a plane has no level, theme or referrer, that share goes to the launch owner. Level, theme and boost payments go to the launch owner in full. Playing is free.</p>
-      </section>
       <div ref={contracts} />
     </main>
   );
@@ -44,7 +37,7 @@ function Studio() {
     <main id="main" className="studio">
       <Keys />
       <h1 className="sr">Studio</h1>
-      <div className="stage"><div className="stage-top"><SetSelect /><button type="button" className="btn primary" onClick={mint}>Mint plane</button></div><Board page="studio" /><div className="stage-bar"><Count /><Tools zoom /></div><Status /></div>
+      <div className="stage"><div className="stage-top"><SetSelect /><button type="button" className="btn primary" onClick={mint}>Mint plane</button></div><Board page="studio" /><BoardSlot /><div className="stage-bar"><Count /><Tools zoom /></div><Status /></div>
       <div className="panel"><Tabs id="studio" label="Studio panels" tabs={PANELS} value={tab} onPick={setTab} />
         <div role="tabpanel" id="studio-panel" aria-labelledby={`studio-${tab}`} className="panel-body">{tab === "Play" ? <div className="stack"><ModePicker /><ModeBar /><Tally /></div> : tab === "Tiles" ? <SetGrid /> : tab === "Colour" ? <ColourPanel /> : tab === "Sound" ? <SoundPanel /> : <SavePanel />}</div>
       </div>

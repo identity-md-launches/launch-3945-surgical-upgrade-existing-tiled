@@ -87,4 +87,28 @@ describe("(d) undo and redo restore what the board knew", () => {
     vi.advanceTimersByTime(20000); expect(g.get().pot!.expired || g.get().pot!.settled).toBe(true); g.setPace("off"); expect(g.get().pot!.ms).toBeNull(); expect(g.get().taps).toBe(0);
   });
 });
+describe("a tally belongs to its board", () => {
+  const SQ = Math.sqrt(2600), total = () => g.tally()!.total, square = (i: number, j: number) => g.act({ kind: "add", pose: { ...loadSet(19).ref[0]!, x: i * SQ, y: j * SQ }, ref: -1 }), lay = (n: number) => { for (let k = 0; k < n; k++) g.act(g.targets()[0]!); };
+  const fresh = () => { g.setMode("Grow"); g.setSet(19); g.restart(); };
+  it("counts from nothing after the board is emptied, and undo brings the old tally back", () => {
+    fresh(); g.setMode("Free-Lay"); lay(6); const old = total(); expect(g.get().tiles.length).toBe(20); g.clearBoard(); expect(total()).toBe(0);
+    square(0, 0); square(1, 0); square(0, 1); square(1, 1); expect(total()).toBe(30); for (let k = 0; k < 5; k++) g.undo(); expect(total()).toBe(old); g.redo(); expect(total()).toBe(0); square(3, 3); expect(total()).toBe(0);
+  });
+  it("is the same after a visit to another mode", () => {
+    fresh(); lay(14); const n = total(); expect(n).toBeGreaterThan(0);
+    for (const m of ["Clear", "Shatter", "Bound", "Fill", "Stepped", "Free-Lay"] as const) { g.setMode(m); g.setMode("Grow"); expect(total(), m).toBe(n); expect(g.get().status, m).toBe(""); }
+  });
+  it("does not count tiles laid in Fill, and says so", () => { fresh(); lay(14); g.setMode("Fill"); g.step(40); vi.advanceTimersByTime(5000); g.setMode("Grow"); expect(g.get().tiles.length).toBeGreaterThan(28); expect(total()).toBe(0); expect(g.get().status).toMatch(/^The tally starts from this board\. Tap an outline/); });
+  it("survives a reload, even one made in another mode, and still opens boards saved before this was kept", async () => {
+    let kept: string | null = null; vi.stubGlobal("localStorage", { getItem: () => kept, setItem: (_: string, v: string) => { kept = v; } });
+    const reload = async () => { vi.advanceTimersByTime(400); vi.resetModules(); return import("../src/game/store"); };
+    try {
+      fresh(); lay(14); const n = total(), hash = JSON.stringify(g.receiptInput().score); let next = await reload(); expect(next.get().tiles).toHaveLength(28); expect(next.tally()!.total).toBe(n); expect(JSON.stringify(next.receiptInput().score)).toBe(hash);
+      g.setMode("Clear"); next = await reload(); expect(next.get().mode).toBe("Grow"); expect(next.tally()!.total).toBe(n);
+      const old = JSON.parse(kept!); delete old.opening; kept = JSON.stringify(old); vi.resetModules(); next = await import("../src/game/store"); expect(next.get().tiles).toHaveLength(28); expect(next.tally()!.total).toBe(0);
+      kept = JSON.stringify({ ...old, opening: [{ proto: 99 }] }); vi.resetModules(); next = await import("../src/game/store"); expect(next.tally()!.total).toBe(0);
+      g.setMode("Free-Lay"); g.clearBoard(); square(0, 0); square(1, 0); square(0, 1); square(1, 1); next = await reload(); expect(next.tally()!.total).toBe(30);
+    } finally { vi.stubGlobal("localStorage", undefined); }
+  });
+});
 describe("unscored modes", () => { it.each(["Fill", "Stepped", "Clear", "Follow"] as const)("%s keeps no tally", (m) => { g.setMode(m); expect(g.get().bloom).toBeNull(); expect(g.get().pot).toBeNull(); expect(g.tally()).toBeNull(); }); });

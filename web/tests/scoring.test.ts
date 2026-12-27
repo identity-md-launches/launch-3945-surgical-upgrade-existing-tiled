@@ -82,7 +82,7 @@ describe("replay receipts", () => {
     const r = receipt(base); expect(r.json).toBe(`{"modeId":7,"setIndex":1,"seed":12345,"score":270,"taps":9,"tileHash":"${tileHash(tiles)}"}`);
     expect(r.digest).toBe(keccak256(toBytes(r.json))); expect(r.text).toBe(`${r.json}\nbin: ${r.digest}`); expect(r.digest).toMatch(/^0x[0-9a-f]{64}$/);
   });
-  it("matches a fixed answer", () => { expect(tileHash([])).toBe("0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"); expect(tileHash([{ proto: 1, x: 1.5, y: -2, deg: 90, flip: true }])).toBe(keccak256("0x800100000096ffffff3800002328")); });
+  it("matches a fixed answer", () => { expect(tileHash([])).toBe("0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"); expect(tileHash([{ proto: 1, x: 1.5, y: -2, deg: 90, flip: true }])).toBe(keccak256("0x80010000000fffffffec00000384")); });
   it("is the same for the same game dealt again and for any laying order, and changes with every field", () => {
     const again = dealt(set, 48, 12345); expect(again[0]!.id).not.toBe(tiles[0]!.id); expect(receipt({ ...base, tiles: [...again].reverse() })).toEqual(receipt(base));
     const other = [{ mode: "Clear" as const }, { setIndex: 2 }, { seed: 12346 }, { score: 271 }, { taps: 10 }, { tiles: tiles.slice(1) }].map((c) => receipt({ ...base, ...c }).digest); expect(new Set([receipt(base).digest, ...other]).size).toBe(7);
