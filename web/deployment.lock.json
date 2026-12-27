@@ -1,0 +1,102 @@
+{
+  "launchId": "f7057f9b-bb88-4766-b7f1-bbdcb5606e02",
+  "chainId": 1,
+  "sourceCommit": "b946c4774a9eb690b7e3602485d11063034ec88d",
+  "attestationHash": "34d925a2f400c29557af4dba83fd3ea2b984dc7d18a1404011d57c5b3242c23d",
+  "contracts": [
+    {
+      "name": "LaunchToken",
+      "address": "0x6b4b4a2a622f8abc8aecc11808fd51cf40ad3628",
+      "abiHash": "38880b8e56d42ce900f744a7908c7139632a49f1c3f33385c64ceaed29d37bee"
+    },
+    {
+      "name": "PlaneLevelCascade",
+      "address": "0x96f6763d41298f8e4cc7f7a30e8f54c8c30c0df5",
+      "abiHash": "b22345a5e578071709dcce3b7d888abb394548e137abecdad2c24e28a167031f"
+    },
+    {
+      "name": "PlaneThemeNFT",
+      "address": "0xe6f2789d7363727032dc961d18f104cb8c8f2909",
+      "abiHash": "43a723c07c851a59fd49ab15ec51ac7394b4a37e842470abd698493d4e406cd3"
+    },
+    {
+      "name": "PlaneArtNFT",
+      "address": "0x90066f1ad63fee0d9240b4aad0df456fcc8697e0",
+      "abiHash": "a350b05b9a8171b20f33b6d127a997b50bb6a5efaeb271ad935fad8ae377572b"
+    },
+    {
+      "name": "PlaneSpotlight",
+      "address": "0x86cdedb00d58916dd668a13651142edbdd3709b6",
+      "abiHash": "5caca8e4b0e8350a71ab16661a0dcd7d06b443a7c3dadc1b0b90539590bc0a2f"
+    }
+  ],
+  "poolKey": {
+    "fee": 12500,
+    "hooks": "0x784ff9a3ac5d88a30bfff6f7f2a270161fbe6000",
+    "currency0": "0x6b4b4a2a622f8abc8aecc11808fd51cf40ad3628",
+    "currency1": "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7",
+    "tickSpacing": 60
+  },
+  "network": {
+    "chainId": 1,
+    "name": "Ethereum",
+    "testnet": false,
+    "rpcUrls": [
+      "https://ethereum-rpc.publicnode.com",
+      "https://eth.drpc.org"
+    ],
+    "explorer": "https://etherscan.io",
+    "nativeCurrency": {
+      "name": "Ether",
+      "symbol": "ETH",
+      "decimals": 18
+    },
+    "faucets": [],
+    "uniswapV4": {
+      "poolManager": "0x000000000004444c5dc75cb358380d2e3de08a90",
+      "universalRouter": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+      "quoter": "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203",
+      "stateView": "0x7ffe42c4a5deea5b0fec41c94c136cf115597227",
+      "positionManager": "0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e",
+      "permit2": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+    },
+    "pairToken": {
+      "address": "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7",
+      "symbol": "IMD",
+      "name": "Identity.md",
+      "decimals": 18
+    },
+    "otherPairTokens": [
+      {
+        "id": "fwa",
+        "address": "0xa0df17b5ac76ababa36e1450e2cbcd18a620c845",
+        "symbol": "FWA",
+        "name": "Fake World Assets",
+        "decimals": 18
+      },
+      {
+        "id": "imdusd",
+        "address": "0x61aaf8a992a3143e2b0c9cb0030b9fe702854a25",
+        "symbol": "imdUSD",
+        "name": "imdUSD",
+        "decimals": 18
+      }
+    ]
+  },
+  "walletAddChain": {
+    "chainId": "0x1",
+    "chainName": "Ethereum",
+    "rpcUrls": [
+      "https://ethereum-rpc.publicnode.com",
+      "https://eth.drpc.org"
+    ],
+    "nativeCurrency": {
+      "name": "Ether",
+      "symbol": "ETH",
+      "decimals": 18
+    },
+    "blockExplorerUrls": [
+      "https://etherscan.io"
+    ]
+  }
+}

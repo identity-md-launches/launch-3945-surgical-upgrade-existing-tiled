@@ -1,0 +1,12 @@
+{
+  "name": "tiled-planes",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "setup": "npm --prefix web ci",
+    "test": "npm --prefix web test",
+    "typecheck": "npm --prefix web run typecheck",
+    "build": "npm --prefix web run build",
+    "preview": "npm --prefix web run preview"
+  }
+}

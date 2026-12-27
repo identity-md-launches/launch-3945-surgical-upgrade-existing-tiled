@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "launchId": "f7057f9b-bb88-4766-b7f1-bbdcb5606e02",
+  "chainId": 1,
+  "sourceCommit": "b946c4774a9eb690b7e3602485d11063034ec88d",
+  "attestationHash": "34d925a2f400c29557af4dba83fd3ea2b984dc7d18a1404011d57c5b3242c23d",
+  "contracts": [
+    {
+      "name": "LaunchToken",
+      "address": "0x6b4b4a2a622f8abc8aecc11808fd51cf40ad3628",
+      "abiHash": "38880b8e56d42ce900f744a7908c7139632a49f1c3f33385c64ceaed29d37bee",
+      "abiPath": "abi/LaunchToken.json"
+    },
+    {
+      "name": "PlaneLevelCascade",
+      "address": "0x96f6763d41298f8e4cc7f7a30e8f54c8c30c0df5",
+      "abiHash": "b22345a5e578071709dcce3b7d888abb394548e137abecdad2c24e28a167031f",
+      "abiPath": "abi/PlaneLevelCascade.json"
+    },
+    {
+      "name": "PlaneThemeNFT",
+      "address": "0xe6f2789d7363727032dc961d18f104cb8c8f2909",
+      "abiHash": "43a723c07c851a59fd49ab15ec51ac7394b4a37e842470abd698493d4e406cd3",
+      "abiPath": "abi/PlaneThemeNFT.json"
+    },
+    {
+      "name": "PlaneArtNFT",
+      "address": "0x90066f1ad63fee0d9240b4aad0df456fcc8697e0",
+      "abiHash": "a350b05b9a8171b20f33b6d127a997b50bb6a5efaeb271ad935fad8ae377572b",
+      "abiPath": "abi/PlaneArtNFT.json"
+    },
+    {
+      "name": "PlaneSpotlight",
+      "address": "0x86cdedb00d58916dd668a13651142edbdd3709b6",
+      "abiHash": "5caca8e4b0e8350a71ab16661a0dcd7d06b443a7c3dadc1b0b90539590bc0a2f",
+      "abiPath": "abi/PlaneSpotlight.json"
+    }
+  ],
+  "assets": [
+    {
+      "path": "abi/LaunchToken.json",
+      "sha256": "47e57a3fcbad55990d5fb2b23a5b67e1dc571d9a4e5ba90035ad77d71b0227f9"
+    },
+    {
+      "path": "abi/PlaneArtNFT.json",
+      "sha256": "c472489e53435cd8fb6f5eb3be2384873131657cdb47d0c34553cd15c55e0e61"
+    },
+    {
+      "path": "abi/PlaneLevelCascade.json",
+      "sha256": "62193bad4930f410fa7c52fe6e58948649d7c3cc861983b1b75714fdf905106b"
+    },
+    {
+      "path": "abi/PlaneSpotlight.json",
+      "sha256": "829b8f34f104428c07778b84a35aac366b6076e0847537fce160bfa3295ebc26"
+    },
+    {
+      "path": "abi/PlaneThemeNFT.json",
+      "sha256": "cb07be030cee28444585515c3ce8bdaf9468f4ae86fc8b30a713e2c5d25b90cf"
+    },
+    {
+      "path": "assets/Root-Rieu7LmU.js",
+      "sha256": "6d2b2b926235e27e4a0b85973e4c6b72eda2e31e5a58187eb295f2ebafe4152d"
+    },
+    {
+      "path": "assets/bricolage-grotesque-extra-wght-normal-U9yILKb3.woff2",
+      "sha256": "7eb504b80c85c3e3be9bf64e55216929cd43b5860a23a7a0f0eefa27f802f337"
+    },
+    {
+      "path": "assets/bricolage-grotesque-latin-ext-wght-normal-DXDYb96W.woff2",
+      "sha256": "67273604749acdfb7743769812e9e522e694f2727414815f10e40668014ffdb8"
+    },
+    {
+      "path": "assets/bricolage-grotesque-latin-wght-normal-BLIUlAo3.woff2",
+      "sha256": "4150e176e67439b4ee8da1dc70b60401fa369fdee935f1916be7d7f2444bf298"
+    },
+    {
+      "path": "assets/bricolage-grotesque-vietnamese-wght-normal-DVsC2uaW.woff2",
+      "sha256": "0ca3ac9b8e8e1ffe890a95f8fb0a431d42e92112a8648591765508750b664011"
+    },
+    {
+      "path": "assets/ccip-pbFARK1u.js",
+      "sha256": "e0adb88faf13056cae50023171fe4f3411bfa191206cb90f05695a95e86beffb"
+    },
+    {
+      "path": "assets/dist-NIizg2SP.js",
+      "sha256": "872731f458abad9c8d1b4d683dec8dbbd4e6affba1185834ec0bbb3d69d55f68"
+    },
+    {
+      "path": "assets/index-Bttnqv_m.js",
+      "sha256": "15bfd93084bba1aafe996a8d00427b68304c642738d1a10b6be6fed8dadd8bbc"
+    },
+    {
+      "path": "assets/index-C-JYAkaq.css",
+      "sha256": "3cb6da2d9164a07ca22eb9102352ec113827d850c0c547126f52490cc6bd2af6"
+    },
+    {
+      "path": "assets/secp256k1-BdHZYdI2.js",
+      "sha256": "3511930c7ae2c993e38ef69edda1f3f31ccafc76828158c97cba90f717b213e9"
+    },
+    {
+      "path": "favicon.svg",
+      "sha256": "7bccfe64d9b32536c1ddcc2763e380a943579e8ee93d078aa6d82f3d1f79e48d"
+    },
+    {
+      "path": "index.html",
+      "sha256": "db95a82dbd25cc276ae25e429d04195fdb3a3735dce414bd009be3177fa62a5a"
+    },
+    {
+      "path": "og.png",
+      "sha256": "19a5ffe6a005030a54f9c1b798ac886bccb883f4602b59e49966ae68ef77dfce"
+    }
+  ],
+  "poolKey": {
+    "fee": 12500,
+    "hooks": "0x784ff9a3ac5d88a30bfff6f7f2a270161fbe6000",
+    "currency0": "0x6b4b4a2a622f8abc8aecc11808fd51cf40ad3628",
+    "currency1": "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7",
+    "tickSpacing": 60
+  },
+  "network": {
+    "chainId": 1,
+    "name": "Ethereum",
+    "testnet": false,
+    "rpcUrls": [
+      "https://ethereum-rpc.publicnode.com",
+      "https://eth.drpc.org"
+    ],
+    "explorer": "https://etherscan.io",
+    "nativeCurrency": {
+      "name": "Ether",
+      "symbol": "ETH",
+      "decimals": 18
+    },
+    "faucets": [],
+    "uniswapV4": {
+      "poolManager": "0x000000000004444c5dc75cb358380d2e3de08a90",
+      "universalRouter": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+      "quoter": "0x52f0e24d1c21c8a0cb1e5a5dd6198556bd9e1203",
+      "stateView": "0x7ffe42c4a5deea5b0fec41c94c136cf115597227",
+      "positionManager": "0xbd216513d74c8cf14cf4747e6aaa6420ff64ee9e",
+      "permit2": "0x000000000022d473030f116ddee9f6b43ac78ba3"
+    },
+    "pairToken": {
+      "address": "0xd34a99bc0f67ae1bbd63c660e6d0b0dd03e263b7",
+      "symbol": "IMD",
+      "name": "Identity.md",
+      "decimals": 18
+    },
+    "otherPairTokens": [
+      {
+        "id": "fwa",
+        "address": "0xa0df17b5ac76ababa36e1450e2cbcd18a620c845",
+        "symbol": "FWA",
+        "name": "Fake World Assets",
+        "decimals": 18
+      },
+      {
+        "id": "imdusd",
+        "address": "0x61aaf8a992a3143e2b0c9cb0030b9fe702854a25",
+        "symbol": "imdUSD",
+        "name": "imdUSD",
+        "decimals": 18
+      }
+    ]
+  },
+  "walletAddChain": {
+    "chainId": "0x1",
+    "chainName": "Ethereum",
+    "rpcUrls": [
+      "https://ethereum-rpc.publicnode.com",
+      "https://eth.drpc.org"
+    ],
+    "nativeCurrency": {
+      "name": "Ether",
+      "symbol": "ETH",
+      "decimals": 18
+    },
+    "blockExplorerUrls": [
+      "https://etherscan.io"
+    ]
+  }
+}
